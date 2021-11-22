@@ -13,6 +13,27 @@ ipset add allow-set 10.0.1.2
 iptables -A INPUT -m set --match-set allow-set src -j ACCEPT
 ```
 
+## Rule application times
+
+Another are we might want to explore is how long application of iptables rulesets takes. Something like this:
+
+```bash
+for address in $(echo 135.1.{0..20}.{0..255})
+do
+    iptables -A INPUT -p tcp -s $address -j ACCEPT
+done
+```
+
+Takes a minute and 30 seconds to run on a small AWS box:
+
+```
+real    1m36.090s
+user    0m39.432s
+sys     0m47.358s
+```
+
+I would imagine that the time here is dominated by that forking some five thousand processes :) We might explore if the `iptables-restore` command will do what we want.
+
 ## Next Steps
 
 1. Verify and get some numbers on iptables slowdown as number of rules increases.
